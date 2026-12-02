@@ -67,7 +67,7 @@ servers:
 accessories:
   traefik_device:
     service: traefik
-    image: traefik:v3.1
+    image: traefik:v3.7.20
     roles:
       - device
     options:
@@ -82,7 +82,7 @@ accessories:
       - "/var/run/docker.sock:/var/run/docker.sock"
   traefik_web:
     service: traefik
-    image: traefik:v3.1
+    image: traefik:v3.7.20
     roles:
       - web
     options:
