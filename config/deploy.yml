@@ -134,6 +134,7 @@ builder:
 
 ssh:
   user: spendra
+  proxy_command: 'ssh -v -S none -o "KexAlgorithms=-*,!mlkem*,!sntrup*" -o StrictHostKeyChecking=accept-new -p %p -W "[%h]:%p" -l spendra -- %h'
 
 logging:
   driver: fluentd

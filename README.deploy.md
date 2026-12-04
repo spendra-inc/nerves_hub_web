@@ -1,5 +1,7 @@
 # Deployment Guide
 
+In a [managed Mac Fish session](https://github.com/gatemedia/ci/blob/v1/README.md#managed-macs), `kamal`, `bundle exec kamal` and project `bin/kamal` binstubs use `kamal-tunnel-ssh`. Check its `kex: algorithm:` line for ML-KEM or sntrup.
+
 Nerves Hub is split into two applications: web and device. Both need to be deployed on seperate servers using Kamal.
 
 To Deploy, run:
