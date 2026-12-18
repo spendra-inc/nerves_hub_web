@@ -71,6 +71,8 @@ accessories:
     roles:
       - device
     options:
+      memory: 1g
+      memory-swap: 1g
       # Erlang distribution on the Tailscale address only; devices reach 80
       # and 443 publicly.
       publish:
@@ -86,6 +88,8 @@ accessories:
     roles:
       - web
     options:
+      memory: 1g
+      memory-swap: 1g
       # Erlang distribution on the Tailscale address only.
       publish:
         - "100.112.116.41:6789:6789"
