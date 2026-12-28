@@ -34,6 +34,12 @@ jobs:
       run: |
         echo "Fetching the SSH private key..."
         SSH_PRIVATE_KEY=$(op item get "SSH" --vault "NervesHub Server" --fields PRIVATE_KEY --format json | jq -r '.value')
+        # GitHub hides a value from the logs line by line, so mask every line of the key.
+        while IFS= read -r line; do
+          if [ -n "$line" ]; then
+            echo "::add-mask::$line"
+          fi
+        done <<< "$SSH_PRIVATE_KEY"
         echo "SSH_PRIVATE_KEY<<EOF" >> $GITHUB_ENV
         echo "$SSH_PRIVATE_KEY" >> $GITHUB_ENV
         echo "EOF" >> $GITHUB_ENV
