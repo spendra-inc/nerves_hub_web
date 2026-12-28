@@ -33,7 +33,17 @@ jobs:
       id: fetch_key
       run: |
         echo "Fetching the SSH private key..."
-        SSH_PRIVATE_KEY=$(op item get "SSH" --vault "NervesHub Server" --fields PRIVATE_KEY --format json | jq -r '.value')
+        # Native SSH Key items keep the key in "private key", other items in a PRIVATE_KEY custom field. The first read is quiet because it
+        # fails on the latter. PRIVATE_KEY also matches the native field by its id, and the plain value of that field can be PKCS#8, which
+        # older OpenSSH versions reject for Ed25519, so both reads prefer the OpenSSH format.
+        SSH_PRIVATE_KEY=$(op item get "SSH" --vault "NervesHub Server" --fields "private key" --format json 2>/dev/null | jq -r '.ssh_formats.openssh.value // .value // empty' || true)
+        if [ -z "$SSH_PRIVATE_KEY" ]; then
+          SSH_PRIVATE_KEY=$(op item get "SSH" --vault "NervesHub Server" --fields PRIVATE_KEY --format json | jq -r '.ssh_formats.openssh.value // .value // empty')
+        fi
+        if ! grep -Eq -- '-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY-----' <<< "$SSH_PRIVATE_KEY"; then
+          echo "The 1Password item did not return an SSH private key" >&2
+          exit 1
+        fi
         # GitHub hides a value from the logs line by line, so mask every line of the key.
         while IFS= read -r line; do
           if [ -n "$line" ]; then
