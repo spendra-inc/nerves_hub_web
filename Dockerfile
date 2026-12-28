@@ -91,6 +91,12 @@ COPY --from=assets /build/priv/static priv/static
 COPY .git .git
 
 RUN mix compile
+
+# The installer of the tailwind package accepts at most two intermediate certificates and github.com sends three.
+# It skips its own download when the binary is already here. The version matches config/config.exs.
+RUN curl -fsSL -o _build/tailwind-linux-x64 https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.3/tailwindcss-linux-x64 \
+    && echo "3cea66f5fd87986538701a551c7342c29a0ae3e3139eed57c5bd9151f66dab96  _build/tailwind-linux-x64" | sha256sum -c - \
+    && chmod +x _build/tailwind-linux-x64
 RUN mix assets.deploy
 RUN mix sentry.package_source_code
 
